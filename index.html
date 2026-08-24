@@ -258,7 +258,12 @@ var CATALOG=[
   {id:"cx-jalon-tri", name:"Jalón de tríceps · Polea", muscles:"Tríceps", group:"Tríceps", type:"weight", targets:[15,12,12], rest:60},
   {id:"cx-crunch", name:"Crunch abdominal", muscles:"Abdomen", group:"Abdomen", type:"reps", targets:[20,20,15], rest:45},
   {id:"cx-plancha-lat", name:"Plancha lateral", muscles:"Abdomen", group:"Abdomen", type:"time", targets:[30,30], rest:45},
-  {id:"cx-elev-piernas", name:"Elevación de piernas", muscles:"Abdomen", group:"Abdomen", type:"reps", targets:[15,15,12], rest:45}
+  {id:"cx-elev-piernas", name:"Elevación de piernas", muscles:"Abdomen", group:"Abdomen", type:"reps", targets:[15,15,12], rest:45},
+  {id:"cx-goblet", name:"Sentadilla goblet", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,10], rest:75},
+  {id:"cx-rdl-manc", name:"RDL con mancuernas", muscles:"Isquios, Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,10,10], rest:90},
+  {id:"cx-stepup", name:"Step ups", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,10], rest:75},
+  {id:"cx-pallof", name:"Pallof press", muscles:"Core / Oblicuos", group:"Abdomen", type:"weight", targets:[12,12,12], rest:45},
+  {id:"cx-patada-gluteo", name:"Patada de glúteo", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[15,12,12], rest:60}
 ];
 var ALL = PLAN.reduce(function(a,d){return a.concat(d.exercises);},[]);
 function findEx(id){ for(var i=0;i<ALL.length;i++) if(ALL[i].id===id) return ALL[i];
