@@ -212,12 +212,12 @@ function ico(name, size, sw){
 /* ================= PLAN (del PDF) ================= */
 var PLAN = [
   {id:1, short:"Día 1", name:"Piernas y Glúteos", exercises:[
-    {id:"d1e1", name:"Sentadilla · Barra", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,8], rest:120},
-    {id:"d1e2", name:"Peso muerto · Barra hexagonal", muscles:"Lumbar, Corvas, Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,10,8], rest:120, note:"Carga muy poco o nada para ir cogiendo la técnica poco a poco."},
-    {id:"d1e3", name:"Prensa a 45°", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,10,10], rest:90},
-    {id:"d1e4", name:"Curl femoral sentado", muscles:"Corvas", group:"Glúteos e isquios", type:"weight", targets:[12,10,10,10], rest:60},
-    {id:"d1e5", name:"Extensión de piernas sentado", muscles:"Cuádriceps", group:"Cuádriceps", type:"weight", targets:[12,10,10], rest:60},
-    {id:"d1e6", name:"Hip thrust alto", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,12,12,12], rest:90, note:"De momento solo para coger técnica del movimiento."}
+    {id:"cx-goblet", name:"Sentadilla goblet", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[8,8], rest:75},
+    {id:"cx-split", name:"Split squat", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[6,6], rest:75},
+    {id:"cx-puente-gluteo", name:"Puente de glúteo", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[10,10], rest:60},
+    {id:"cx-gemelos", name:"Elevación de gemelos", muscles:"Gemelos", group:"Gemelos", type:"weight", targets:[12,12], rest:45},
+    {id:"cx-cojin-aductor", name:"Apretar cojín entre rodillas", muscles:"Aductores", group:"Aductores", type:"time", targets:[30,30], rest:45},
+    {id:"cx-plancha-lat", name:"Plancha lateral", muscles:"Abdomen", group:"Abdomen", type:"time", targets:[20,20], rest:45}
   ]},
   {id:2, short:"Día 2", name:"Pecho, Bíceps y Tríceps", exercises:[
     {id:"d2e1", name:"Press de pectoral en máquina", muscles:"Pecho", group:"Pecho", type:"weight", targets:[12,10,8], rest:90, note:"Máquina Pure Strength, junto a la jaula de sentadillas."},
@@ -263,7 +263,13 @@ var CATALOG=[
   {id:"cx-rdl-manc", name:"RDL con mancuernas", muscles:"Isquios, Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,10,10], rest:90},
   {id:"cx-stepup", name:"Step ups", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,10], rest:75},
   {id:"cx-pallof", name:"Pallof press", muscles:"Core / Oblicuos", group:"Abdomen", type:"weight", targets:[12,12,12], rest:45},
-  {id:"cx-patada-gluteo", name:"Patada de glúteo", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[15,12,12], rest:60}
+  {id:"cx-patada-gluteo", name:"Patada de glúteo", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[15,12,12], rest:60},
+  {id:"d1e1", name:"Sentadilla · Barra", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,8], rest:120},
+  {id:"d1e2", name:"Peso muerto · Barra hexagonal", muscles:"Lumbar, Corvas, Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,10,8], rest:120},
+  {id:"d1e3", name:"Prensa a 45°", muscles:"Cuádriceps, Glúteos", group:"Cuádriceps", type:"weight", targets:[12,10,10,10], rest:90},
+  {id:"d1e4", name:"Curl femoral sentado", muscles:"Corvas", group:"Glúteos e isquios", type:"weight", targets:[12,10,10,10], rest:60},
+  {id:"d1e5", name:"Extensión de piernas sentado", muscles:"Cuádriceps", group:"Cuádriceps", type:"weight", targets:[12,10,10], rest:60},
+  {id:"d1e6", name:"Hip thrust alto", muscles:"Glúteos", group:"Glúteos e isquios", type:"weight", targets:[12,12,12,12], rest:90}
 ];
 var ALL = PLAN.reduce(function(a,d){return a.concat(d.exercises);},[]);
 function findEx(id){ for(var i=0;i<ALL.length;i++) if(ALL[i].id===id) return ALL[i];
@@ -783,13 +789,18 @@ function openAddExercise(){
     return b;
   }
   var planEx=ALL.filter(function(e){ return !inSession[e.id]; });
-  if(planEx.length){ sheet.appendChild(h("div",{class:"sheetLab"},"Del plan")); planEx.forEach(function(e){ sheet.appendChild(addRow(e)); }); }
-  var byGroup={}; CATALOG.forEach(function(e){ if(inSession[e.id]) return; (byGroup[e.group]=byGroup[e.group]||[]).push(e); });
-  var anyExtra=MGROUPS.some(function(m){ return byGroup[m.key]; });
-  if(anyExtra){ sheet.appendChild(h("div",{class:"sheetLab"},"Extras del catálogo"));
-    MGROUPS.forEach(function(m){ var arr=byGroup[m.key]; if(!arr) return;
-      sheet.appendChild(h("div",{class:"pickGroup"}, m.key));
-      arr.forEach(function(e){ sheet.appendChild(addRow(e)); }); }); }
+  // Unir plan + catálogo, sin duplicados por id, y agrupar por músculo
+  var seen={}, pool=[];
+  ALL.concat(CATALOG).forEach(function(e){ var k=(e.name||e.id).toLowerCase().trim();
+    if(inSession[e.id]||seen[k]||seen[e.id]) return; seen[k]=true; seen[e.id]=true; pool.push(e); });
+  var byGroup={}; pool.forEach(function(e){ var g=e.group||"Otros"; (byGroup[g]=byGroup[g]||[]).push(e); });
+  var order=MGROUPS.map(function(m){return m.key;});
+  Object.keys(byGroup).forEach(function(g){ if(order.indexOf(g)<0) order.push(g); });
+  var any=false;
+  order.forEach(function(g){ var arr=byGroup[g]; if(!arr||!arr.length) return; any=true;
+    sheet.appendChild(h("div",{class:"pickGroup"}, g));
+    arr.forEach(function(e){ sheet.appendChild(addRow(e)); }); });
+  if(!any) sheet.appendChild(h("div",{class:"pickMus",style:"padding:8px 2px"},"Ya has añadido todos los ejercicios disponibles."));
   var closeBtn=h("button",{class:"sheetClose"},"Cerrar");
   sheet.appendChild(closeBtn);
   var ov=h("div",{class:"sheetOv"}, sheet);
@@ -992,10 +1003,11 @@ function Stats(){
     sel.appendChild(og);
   });
   sel.addEventListener("change",function(e){ state.statEx=e.target.value; render(); });
-  var usedCustom={}; sessions.forEach(function(s){ for(var id in s.entries){ if(id.indexOf("cx-")===0) usedCustom[id]=true; } });
-  var customIds=Object.keys(usedCustom);
-  if(customIds.length){ var ogc=document.createElement("optgroup"); ogc.label="Añadidos";
-    customIds.forEach(function(id){ var e=findEx(id); if(!e) return; var o=document.createElement("option"); o.value=id; o.textContent=e.name; if(id===state.statEx)o.selected=true; ogc.appendChild(o); });
+  var planIds={}; PLAN.forEach(function(d){ d.exercises.forEach(function(e){ planIds[e.id]=true; }); });
+  var usedExtra={}; sessions.forEach(function(s){ for(var id in s.entries){ if(!planIds[id]) usedExtra[id]=true; } });
+  var extraIds=Object.keys(usedExtra);
+  if(extraIds.length){ var ogc=document.createElement("optgroup"); ogc.label="Otros (fuera del plan)";
+    extraIds.forEach(function(id){ var e=findEx(id); if(!e) return; var o=document.createElement("option"); o.value=id; o.textContent=e.name; if(id===state.statEx)o.selected=true; ogc.appendChild(o); });
     sel.appendChild(ogc); }
   wrap.appendChild(sel);
   wrap.appendChild(h("div",{class:"chartCard",style:"margin-top:10px"}, elHTML(exerciseChart())));
@@ -1007,6 +1019,7 @@ function bigStat(v,l){ return h("div",{class:"bigStat"}, h("div",{class:"v"}, v)
 var MGROUPS=[
   {key:"Cuádriceps", color:"#0E7C66"},
   {key:"Glúteos e isquios", color:"#14B8A6"},
+  {key:"Aductores", color:"#DB2777"},
   {key:"Gemelos", color:"#0EA5E9"},
   {key:"Espalda", color:"#6366F1"},
   {key:"Pecho", color:"#F59E0B"},
