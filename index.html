@@ -237,6 +237,17 @@ var PLAN = [
     {id:"d3e5", name:"Dominadas", muscles:"Espalda", group:"Espalda", type:"reps", targets:[12,10,8], rest:90},
     {id:"d3e6", name:"Curl de bíceps de pie", muscles:"Bíceps", group:"Bíceps", type:"weight", targets:[12,10,8], rest:60},
     {id:"d3e7", name:"Predicador · Barra", muscles:"Bíceps", group:"Bíceps", type:"weight", targets:[12,10,8], rest:60}
+  ]},
+  {id:4, short:"Fútbol", name:"Acondicionamiento individual", exercises:[
+    {id:"fb-calent", name:"Calentamiento articulaciones", muscles:"Movilidad", group:"Acondicionamiento", type:"reps", targets:[1], rest:30, note:"Movilidad articular general: tobillos, rodillas, cadera, hombros, cuello."},
+    {id:"fb-skip30", name:"Skiping 30 s", muscles:"Tren inferior", group:"Acondicionamiento", type:"time", targets:[30,30,30], rest:30},
+    {id:"fb-sent-prof", name:"Sentadillas profundas", muscles:"Cuádriceps, Glúteos", group:"Acondicionamiento", type:"reps", targets:[10,10,10], rest:30, note:"Baja bien y mantén la espalda recta."},
+    {id:"fb-estocadas", name:"Estocadas (cambio de pierna)", muscles:"Cuádriceps, Glúteos", group:"Acondicionamiento", type:"reps", targets:[10,10,10], rest:30},
+    {id:"fb-skip20", name:"Skiping 20 s (máx. velocidad)", muscles:"Tren inferior", group:"Acondicionamiento", type:"time", targets:[20,20,20], rest:30, note:"A máxima velocidad."},
+    {id:"fb-saltos-tobillo", name:"Saltos de tobillos", muscles:"Gemelos", group:"Acondicionamiento", type:"reps", targets:[10,10,10], rest:30, note:"Explosivos y rápidos."},
+    {id:"fb-sent-salto", name:"Sentadillas con salto", muscles:"Cuádriceps, Glúteos", group:"Acondicionamiento", type:"reps", targets:[10,10,10], rest:30, note:"El impulso del salto nace desde abajo."},
+    {id:"fb-plancha-iso", name:"Isométrico / Plancha", muscles:"Core", group:"Acondicionamiento", type:"time", targets:[30,30,30], rest:30, note:"Cuerpo recto."},
+    {id:"fb-elev-piernas", name:"Elevación de piernas tumbado", muscles:"Abdomen", group:"Acondicionamiento", type:"reps", targets:[12,12], rest:30}
   ]}
 ];
 var CATALOG=[
@@ -1027,7 +1038,8 @@ var MGROUPS=[
   {key:"Bíceps", color:"#EC4899"},
   {key:"Tríceps", color:"#EF4444"},
   {key:"Abdomen", color:"#64748B"},
-  {key:"Core", color:"#94A3B8"}
+  {key:"Core", color:"#94A3B8"},
+  {key:"Acondicionamiento", color:"#65A30D"}
 ];
 function kfmt(v){ v=Math.round(v); return v>=1000?((Math.round(v/100)/10)+"k"):(""+v); }
 function niceStep(max){ var raw=(max/4)||1; var pow=Math.pow(10,Math.floor(Math.log10(raw))); var n=raw/pow; var s=n<=1?1:n<=2?2:n<=5?5:10; return s*pow; }
