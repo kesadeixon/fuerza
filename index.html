@@ -135,6 +135,20 @@
   .pickName{font-size:14px;font-weight:700;color:var(--ink);}
   .pickMus{font-size:12px;color:var(--muted);margin-top:1px;}
   .pickGroup{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 6px;}
+  .exDesc{font-size:12px;color:#6A6F76;font-style:italic;margin-top:3px;}
+  .exEdit{width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:#8A8F98;display:flex;align-items:center;justify-content:center;flex:none;}
+  .pickDesc{font-size:11.5px;color:#6A6F76;font-style:italic;margin-top:2px;}
+  .pickTabs{display:flex;gap:6px;margin-bottom:12px;}
+  .pickTab{flex:1;padding:9px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .pickTab.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .pickEdit{flex:none;width:auto;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:#8A8F98;display:flex;align-items:center;justify-content:center;}
+  .pickGridWrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px;}
+  .pickCard{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left;display:block;cursor:pointer;}
+  .pickCard .thumb{width:100%;height:92px;border-radius:10px;background:#fff;object-fit:contain;border:1px solid var(--line);padding:3px;box-sizing:border-box;}
+  .pickThumbPh{width:100%;height:92px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#C4C8CD;font-size:30px;font-weight:800;}
+  .pickCardName{font-size:13px;font-weight:700;color:var(--ink);margin-top:8px;line-height:1.2;}
+  .pickCardMus{font-size:11px;color:var(--muted);margin-top:1px;}
+  .pickEditFab{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,255,255,.92);color:#5A5F67;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.18);}
   .sheetOv{position:fixed;inset:0;background:rgba(17,18,20,.6);display:flex;align-items:flex-end;justify-content:center;z-index:120;}
   .sheet{background:#fff;width:min(480px,100%);border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;}
   .sheetH{font-size:17px;font-weight:800;margin-bottom:14px;}
@@ -204,7 +218,10 @@ function ico(name, size, sw){
     back:'<path d="M15 18l-6-6 6-6"/>',
     trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
     save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
-    info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
+    info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
   };
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round">'+P[name]+'</svg>';
 }
@@ -312,8 +329,18 @@ function saveSessions(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); ret
 var SKEY="fuerza-settings";
 function loadSettings(){ try{ var v=localStorage.getItem(SKEY); return v?JSON.parse(v):{rest:{}}; }catch(e){ return {rest:{}}; } }
 function saveSettings(){ try{ localStorage.setItem(SKEY, JSON.stringify(settings)); }catch(e){} }
-var settings=loadSettings(); if(!settings.rest) settings.rest={};
+var settings=loadSettings(); if(!settings.rest) settings.rest={}; if(!settings.desc) settings.desc={};
 function effRest(exId){ var o=settings.rest[exId]; var ex=findEx(exId); return (o!=null?o:(ex&&ex.rest))||60; }
+function effDesc(exId){ return (settings.desc&&settings.desc[exId])||""; }
+function editDesc(ex, after){
+  var cur=effDesc(ex.id);
+  var v=prompt("Descripción u otros nombres de «"+ex.name+"» (para identificarlo):", cur);
+  if(v==null) return;
+  v=v.trim();
+  if(!settings.desc) settings.desc={};
+  if(v) settings.desc[ex.id]=v; else delete settings.desc[ex.id];
+  saveSettings(); if(after) after();
+}
 function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+pad(s%60); }
 
 /* ---- Sonido (bip al terminar el descanso) ---- */
@@ -696,11 +723,16 @@ function ExerciseCard(ex,index){
   });
   var delEx=h("button",{class:"exDel",title:"Quitar ejercicio"}, elHTML(ico("trash",15)));
   delEx.addEventListener("click",function(){ removeExercise(ex.id); });
+  var descLine=h("div",{class:"exDesc"}, effDesc(ex.id));
+  descLine.style.display=effDesc(ex.id)?"":"none";
+  var editBtn=h("button",{class:"exEdit",title:"Descripción / otros nombres"}, elHTML(ico("edit",15)));
+  editBtn.addEventListener("click",function(){ editDesc(ex,function(){ var d=effDesc(ex.id); descLine.textContent=d; descLine.style.display=d?"":"none"; }); });
   card.appendChild(h("div",{class:"exTop"},
     h("div",{style:"flex:1"},
       h("div",{class:"exName",html:"<b>"+index+"</b>"+esc(ex.name)}),
-      h("div",{class:"exMus"}, ex.muscles)),
-    h("div",{style:"display:flex;gap:6px;align-items:center"}, restChip, delEx)));
+      h("div",{class:"exMus"}, ex.muscles),
+      descLine),
+    h("div",{style:"display:flex;gap:6px;align-items:center"}, restChip, editBtn, delEx)));
   if(ex.note) card.appendChild(h("div",{class:"coachNote"},"💡 "+ex.note));
   var imgWrap=h("div",{});
   card.appendChild(imgWrap);
@@ -788,30 +820,68 @@ function removeExercise(exId){
   delete state.draft[exId]; if(state.draftNotes) delete state.draftNotes[exId];
   markDirty(); render();
 }
+function hasBundledImg(exId){ return /^d[123]e/.test(exId); }
+function fillThumb(el, ex){
+  function ph(){ el.innerHTML=""; el.appendChild(h("div",{class:"pickThumbPh"}, (ex.name||"?").trim().charAt(0).toUpperCase())); }
+  function img(src,isCustom){ el.innerHTML=""; var im=h("img",{class:"thumb",src:src,alt:ex.name}); im.addEventListener("error",function(){ if(!isCustom) ph(); }); el.appendChild(im); }
+  idbGet("ex:"+ex.id).then(function(c){
+    if(c) img(c,true); else if(hasBundledImg(ex.id)) img("img/"+ex.id+".png",false); else ph();
+  }, function(){ if(hasBundledImg(ex.id)) img("img/"+ex.id+".png",false); else ph(); });
+}
 function openAddExercise(){
   var inSession={}; (state.exOrder||[]).forEach(function(id){ inSession[id]=true; });
+  if(!settings.libView) settings.libView="list";
   var sheet=h("div",{class:"sheet"});
   sheet.appendChild(h("div",{class:"sheetH"},"Añadir ejercicio"));
-  function addRow(ex){
-    var b=h("button",{class:"pickRow"},
-      h("div",{style:"flex:1"}, h("div",{class:"pickName"}, ex.name), h("div",{class:"pickMus"}, ex.muscles)),
-      elHTML('<span style="color:var(--accent);display:inline-flex">'+ico("plus",18,2.5)+'</span>'));
-    b.addEventListener("click",function(){ close(); addExercise(ex.id); });
-    return b;
-  }
-  var planEx=ALL.filter(function(e){ return !inSession[e.id]; });
-  // Unir plan + catálogo, sin duplicados por id, y agrupar por músculo
+  var tabList=h("button",{class:"pickTab"}, elHTML(ico("list",15)), " Lista");
+  var tabGrid=h("button",{class:"pickTab"}, elHTML(ico("grid",15)), " Cuadrícula");
+  function syncTabs(){ tabList.className="pickTab"+(settings.libView==="list"?" on":""); tabGrid.className="pickTab"+(settings.libView==="grid"?" on":""); }
+  sheet.appendChild(h("div",{class:"pickTabs"}, tabList, tabGrid));
+  var body=h("div",{}); sheet.appendChild(body);
+
   var seen={}, pool=[];
   ALL.concat(CATALOG).forEach(function(e){ var k=(e.name||e.id).toLowerCase().trim();
     if(inSession[e.id]||seen[k]||seen[e.id]) return; seen[k]=true; seen[e.id]=true; pool.push(e); });
   var byGroup={}; pool.forEach(function(e){ var g=e.group||"Otros"; (byGroup[g]=byGroup[g]||[]).push(e); });
   var order=MGROUPS.map(function(m){return m.key;});
   Object.keys(byGroup).forEach(function(g){ if(order.indexOf(g)<0) order.push(g); });
-  var any=false;
-  order.forEach(function(g){ var arr=byGroup[g]; if(!arr||!arr.length) return; any=true;
-    sheet.appendChild(h("div",{class:"pickGroup"}, g));
-    arr.forEach(function(e){ sheet.appendChild(addRow(e)); }); });
-  if(!any) sheet.appendChild(h("div",{class:"pickMus",style:"padding:8px 2px"},"Ya has añadido todos los ejercicios disponibles."));
+
+  function listItem(ex){
+    var left=h("div",{style:"flex:1"}, h("div",{class:"pickName"}, ex.name), h("div",{class:"pickMus"}, ex.muscles));
+    if(effDesc(ex.id)) left.appendChild(h("div",{class:"pickDesc"}, effDesc(ex.id)));
+    var main=h("button",{class:"pickRow",style:"margin-bottom:0;flex:1"}, left,
+      elHTML('<span style="color:var(--accent);display:inline-flex">'+ico("plus",18,2.5)+'</span>'));
+    main.addEventListener("click",function(){ close(); addExercise(ex.id); });
+    var edit=h("button",{class:"pickEdit",title:"Descripción"}, elHTML(ico("edit",15)));
+    edit.addEventListener("click",function(){ editDesc(ex, renderBody); });
+    return h("div",{style:"display:flex;gap:8px;align-items:stretch;margin-bottom:8px"}, main, edit);
+  }
+  function gridItem(ex){
+    var card=h("div",{class:"pickCard"});
+    var thumb=h("div",{}); card.appendChild(thumb); fillThumb(thumb, ex);
+    card.appendChild(h("div",{class:"pickCardName"}, ex.name));
+    card.appendChild(h("div",{class:"pickCardMus"}, ex.muscles));
+    if(effDesc(ex.id)) card.appendChild(h("div",{class:"pickDesc"}, effDesc(ex.id)));
+    card.addEventListener("click",function(){ close(); addExercise(ex.id); });
+    var fab=h("button",{class:"pickEditFab",title:"Descripción"}, elHTML(ico("edit",14)));
+    fab.addEventListener("click",function(e){ e.stopPropagation(); editDesc(ex, renderBody); });
+    card.appendChild(fab);
+    return card;
+  }
+  function renderBody(){
+    syncTabs(); body.innerHTML="";
+    var any=false;
+    order.forEach(function(g){ var arr=byGroup[g]; if(!arr||!arr.length) return; any=true;
+      body.appendChild(h("div",{class:"pickGroup"}, g));
+      if(settings.libView==="grid"){ var gw=h("div",{class:"pickGridWrap"}); arr.forEach(function(e){ gw.appendChild(gridItem(e)); }); body.appendChild(gw); }
+      else arr.forEach(function(e){ body.appendChild(listItem(e)); });
+    });
+    if(!any) body.appendChild(h("div",{class:"pickMus",style:"padding:8px 2px"},"Ya has añadido todos los ejercicios disponibles."));
+  }
+  tabList.addEventListener("click",function(){ settings.libView="list"; saveSettings(); renderBody(); });
+  tabGrid.addEventListener("click",function(){ settings.libView="grid"; saveSettings(); renderBody(); });
+  renderBody();
+
   var closeBtn=h("button",{class:"sheetClose"},"Cerrar");
   sheet.appendChild(closeBtn);
   var ov=h("div",{class:"sheetOv"}, sheet);
