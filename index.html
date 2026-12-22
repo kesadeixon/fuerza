@@ -397,7 +397,7 @@ function updateRestPill(done){ if(!restTimer||!restTimer.el) return; var el=rest
 
 /* ---- Visor de imagen ampliada ---- */
 function openLightbox(ex, src){
-  var img=h("img",{src:src||("img/"+ex.id+".png"),alt:ex.name});
+  var img=h("img",{src:src||imgPath(ex.id),alt:ex.name});
   var ov=h("div",{class:"lightbox"}, h("div",{class:"lbInner"}, img,
     h("div",{class:"lbCap"}, ex.name),
     h("div",{class:"lbHint"}, ex.muscles+" · toca para cerrar")));
@@ -442,12 +442,12 @@ function pickImageFor(exId, cb){
   setTimeout(function(){ if(input.parentNode) input.parentNode.removeChild(input); }, 60000);
 }
 function renderExImage(wrap, ex){
-  var isPlan = ex.id.indexOf("cx-")!==0;
+  var bundled = hasBundledImg(ex.id);
   idbGet("ex:"+ex.id).then(function(custom){
     if(custom) showExImg(wrap, ex, custom, true);
-    else if(isPlan) showExImg(wrap, ex, "img/"+ex.id+".png", false);
+    else if(bundled) showExImg(wrap, ex, imgPath(ex.id), false);
     else showExPlaceholder(wrap, ex);
-  }, function(){ if(isPlan) showExImg(wrap, ex, "img/"+ex.id+".png", false); else showExPlaceholder(wrap, ex); });
+  }, function(){ if(bundled) showExImg(wrap, ex, imgPath(ex.id), false); else showExPlaceholder(wrap, ex); });
 }
 function showExImg(wrap, ex, src, isCustom){
   wrap.innerHTML="";
@@ -820,13 +820,15 @@ function removeExercise(exId){
   delete state.draft[exId]; if(state.draftNotes) delete state.draftNotes[exId];
   markDirty(); render();
 }
-function hasBundledImg(exId){ return /^d[123]e/.test(exId); }
+var IMG={"cx-abductor":1,"cx-aperturas":1,"cx-bulgara":1,"cx-cojin-aductor":1,"cx-concentrado":1,"cx-crunch":1,"cx-elev-lat":1,"cx-elev-piernas":1,"cx-face-pull":1,"cx-frances":1,"cx-gemelos":1,"cx-goblet":1,"cx-jalon-tri":1,"cx-lunge":1,"cx-martillo":1,"cx-pallof":1,"cx-patada-gluteo":1,"cx-plancha-lat":1,"cx-press-incl":1,"cx-press-militar":1,"cx-puente-gluteo":1,"cx-pullover":1,"cx-rdl-manc":1,"cx-remo-barra":1,"cx-rumano":1,"cx-split":1,"cx-stepup":1,"d1e1":1,"d1e2":1,"d1e3":1,"d1e4":1,"d1e5":1,"d1e6":1,"d2e1":1,"d2e2":1,"d2e3":1,"d2e4":1,"d2e5":1,"d2e6":1,"d2e7":1,"d2e8":1,"d3e1":1,"d3e2":1,"d3e3":1,"d3e4":1,"d3e5":1,"d3e6":1,"d3e7":1,"fb-calent":1,"fb-elev-piernas":1,"fb-estocadas":1,"fb-plancha-iso":1,"fb-saltos-tobillo":1,"fb-sent-prof":1,"fb-sent-salto":1,"fb-skip20":1,"fb-skip30":1};
+function hasBundledImg(exId){ return !!IMG[exId]; }
+function imgPath(exId){ return "img/"+exId+".jpg"; }
 function fillThumb(el, ex){
   function ph(){ el.innerHTML=""; el.appendChild(h("div",{class:"pickThumbPh"}, (ex.name||"?").trim().charAt(0).toUpperCase())); }
   function img(src,isCustom){ el.innerHTML=""; var im=h("img",{class:"thumb",src:src,alt:ex.name}); im.addEventListener("error",function(){ if(!isCustom) ph(); }); el.appendChild(im); }
   idbGet("ex:"+ex.id).then(function(c){
-    if(c) img(c,true); else if(hasBundledImg(ex.id)) img("img/"+ex.id+".png",false); else ph();
-  }, function(){ if(hasBundledImg(ex.id)) img("img/"+ex.id+".png",false); else ph(); });
+    if(c) img(c,true); else if(hasBundledImg(ex.id)) img(imgPath(ex.id),false); else ph();
+  }, function(){ if(hasBundledImg(ex.id)) img(imgPath(ex.id),false); else ph(); });
 }
 function openAddExercise(){
   var inSession={}; (state.exOrder||[]).forEach(function(id){ inSession[id]=true; });
